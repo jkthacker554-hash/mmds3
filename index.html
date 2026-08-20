@@ -305,9 +305,6 @@ footer::before{content:'DRIVE';font-family:var(--font-d);font-size:11rem;color:r
 .otp-resend{text-align:center;margin-top:12px;font-size:0.8rem;color:#888}
 .otp-resend a{color:var(--red);cursor:pointer;text-decoration:none;font-weight:600}
 .success-icon{text-align:center;padding:20px 0 10px;font-size:3.5rem}
-.setup-box{background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.25);border-radius:12px;padding:16px;margin-top:20px;font-size:0.8rem;color:#f5a623;line-height:1.7}
-.setup-box h4{font-weight:700;margin-bottom:6px;letter-spacing:0.5px}
-.setup-box code{background:rgba(0,0,0,0.3);border-radius:4px;padding:1px 6px;font-family:monospace;font-size:0.78rem;color:#ffd580}
 
 </style>
 </head>
@@ -481,8 +478,7 @@ footer::before{content:'DRIVE';font-family:var(--font-d);font-size:11rem;color:r
         <li><div class="pf-chk">&#10003;</div>RTO Test Preparation Support</li>
         <li><div class="pf-chk">&#10003;</div>Flexible Timing Options</li>
       </ul>
-      <a href="https://wa.me/919979861818?text=I%20want%20to%20learn%20driving" target="_blank" class="btn btn-red" style="width:100%;justify-content:center;font-size:1.05rem;">🚗 Enroll Now &mdash; &#8377;3999
-    </a>
+      <a href="https://wa.me/919979861818?text=I%20want%20to%20learn%20driving" target="_blank" class="btn btn-red" style="width:100%;justify-content:center;font-size:1.05rem;">🚗 Enroll Now &mdash; &#8377;3999</a>
       <a href="tel:+919979861818" class="btn btn-outline" style="width:100%;justify-content:center;margin-top:10px;">📞 Call to Enquire</a>
     </div>
   </div>
@@ -603,13 +599,14 @@ footer::before{content:'DRIVE';font-family:var(--font-d);font-size:11rem;color:r
 <button class="chat-toggle" id="chatToggle" onclick="toggleChat()">🤖<div class="chat-badge">1</div></button>
 
 <script>
+
 // ============================================================
 // EMAILJS SETUP — Replace these 4 values with yours from emailjs.com
 // ============================================================
-var EJS_PUB_KEY   = 'SRv5CUTanTjZodSwf';
-var EJS_SVC_ID    = 'service_ijgvsag';
-var EJS_OTP_TMPL  = 'template_fci95wr';
-var EJS_REG_TMPL  = 'template_r883mya';
+var EJS_PUB_KEY   = '3Svdr8TrN--wB6fP8';
+var EJS_SVC_ID    = 'service_gtt7395';
+var EJS_OTP_TMPL  = 'template_jp4e1tm';
+var EJS_REG_TMPL  = 'template_6z7khm2';
 
 // Initialize EmailJS once
 window.addEventListener('load', function(){
@@ -618,28 +615,101 @@ window.addEventListener('load', function(){
 // ============================================================
 // OTP TEMPLATE variables: {{to_email}} {{otp_code}} {{customer_name}}
 // REG TEMPLATE variables: {{name}} {{gender}} {{phone}} {{email}} {{address}} {{time}}
-// Set REG template "To Email" to: jkthacker554@gmail.com
+// Set REG template "To Email" to: drivewithmmds@gmail.com
 // ============================================================
 
 // LOADER
-document.addEventListener('DOMContentLoaded', function(){
   var prog=0;
   var rf=document.getElementById('roadFill');
   var lc=document.getElementById('loaderCar');
   var lp=document.getElementById('loaderPct');
   var ld=document.getElementById('loader');
   document.body.style.overflow='hidden';
+
+  // ===== ENGINE SOUND (Web Audio API - synthesized, no files needed) =====
+  var engineCtx=null, engineOsc1=null, engineOsc2=null, engineGain=null, engineFilter=null, engineOn=false;
+
+  function enableEngineSound(){
+    if(engineOn) return; // already running
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      engineCtx = new AC();
+      engineGain = engineCtx.createGain();
+      engineGain.gain.value = 0.001;
+      engineFilter = engineCtx.createBiquadFilter();
+      engineFilter.type = 'lowpass';
+      engineFilter.frequency.value = 400;
+      engineOsc1 = engineCtx.createOscillator();
+      engineOsc1.type = 'sawtooth';
+      engineOsc1.frequency.value = 45 + (prog/100)*140;
+      engineOsc2 = engineCtx.createOscillator();
+      engineOsc2.type = 'square';
+      engineOsc2.frequency.value = (45 + (prog/100)*140) * 1.08;
+      engineOsc1.connect(engineFilter);
+      engineOsc2.connect(engineFilter);
+      engineFilter.connect(engineGain);
+      engineGain.connect(engineCtx.destination);
+      engineOsc1.start();
+      engineOsc2.start();
+      engineGain.gain.setTargetAtTime(0.09, engineCtx.currentTime, 0.1);
+      engineOn = true;
+    }catch(e){ /* audio unsupported - fail silently */ }
+  }
+
+  // Try to auto-start immediately on page load
+  enableEngineSound();
+
+  // Browsers block audio until the user interacts with the page at least once.
+  // If autoplay was blocked, this silently unlocks it on the very first
+  // click / tap / key press anywhere on the site - no button, no prompt.
+  function unlockEngineAudio(){
+    if(engineCtx && engineCtx.state === 'suspended'){
+      engineCtx.resume();
+    } else if(!engineOn){
+      enableEngineSound();
+    }
+  }
+  document.addEventListener('click', unlockEngineAudio, {once:true});
+  document.addEventListener('touchstart', unlockEngineAudio, {once:true});
+  document.addEventListener('keydown', unlockEngineAudio, {once:true});
+
+  function revEngine(p){
+    if(!engineOn || !engineCtx) return;
+    var freq = 45 + (p/100) * 140;   // pitch rises 45Hz -> 185Hz as loading progresses
+    var filt = 300 + (p/100) * 2200; // brighter tone as it revs
+    var now = engineCtx.currentTime;
+    engineOsc1.frequency.setTargetAtTime(freq, now, 0.05);
+    engineOsc2.frequency.setTargetAtTime(freq*1.08, now, 0.05);
+    engineFilter.frequency.setTargetAtTime(filt, now, 0.05);
+    engineGain.gain.setTargetAtTime(0.07 + (p/100)*0.06, now, 0.05);
+  }
+  function stopEngine(){
+    if(!engineOn || !engineCtx) return;
+    try{
+      var now = engineCtx.currentTime;
+      engineGain.gain.setTargetAtTime(0, now, 0.15);
+      setTimeout(function(){
+        try{ engineOsc1.stop(); engineOsc2.stop(); engineCtx.close(); }catch(e){}
+      }, 400);
+    }catch(e){}
+    engineOn = false;
+  }
+  // =========================================================
+
   var ti=setInterval(function(){
-    prog+=Math.random()*8+3;
-    if(prog>=100){prog=100;clearInterval(ti);setTimeout(function(){ld.classList.add('hidden');document.body.style.overflow='';},400);}
+    prog+=Math.random()*4+1.5;
+    if(prog>=100){
+      prog=100;
+      clearInterval(ti);
+      stopEngine();
+      setTimeout(function(){ld.classList.add('hidden');document.body.style.overflow='';},400);
+    }
     var p=Math.min(100,prog);
     rf.style.width=p+'%';
     lc.style.left=Math.min(p/100*84,80)+'%';
     lp.textContent=Math.floor(p)+'%';
+    revEngine(p);
   },60);
-});
-
-document.addEventListener('DOMContentLoaded', function(){
 
 // NAVBAR SCROLL
 window.addEventListener('scroll',function(){
@@ -712,7 +782,6 @@ function sendMsg(){
 }
 
 
-}); // end DOMContentLoaded
 
 // ===== REGISTRATION =====
 var _otp='', _gender='', _rData={};
@@ -811,6 +880,7 @@ function verifyOTP(){
   }).then(function(){goStep(3);})
    .catch(function(err){showAlert(2,'Verified but email failed: '+(err.text||JSON.stringify(err)));});
 }
+
 </script>
 
 <!-- ========== REGISTRATION MODAL ========== -->
@@ -856,15 +926,6 @@ function verifyOTP(){
           <textarea id="rAddress" placeholder="Your area / locality, Gandhidham..."></textarea>
         </div>
         <button class="reg-btn" id="btnSendOtp" onclick="sendOTP()">Send OTP to Email →</button>
-        <div class="setup-box">
-          <h4>⚙️ Owner Setup Required (One Time)</h4>
-          To activate OTP &amp; email delivery:<br>
-          1. Sign up free at <code>emailjs.com</code><br>
-          2. Add Gmail service → get <code>Service ID</code><br>
-          3. Create 2 templates (OTP + Registration) → get <code>Template IDs</code><br>
-          4. Get your <code>Public Key</code> from Account → API Keys<br>
-          5. Replace the 4 placeholders in the JS below marked <code>YOUR_...</code>
-        </div>
       </div>
 
       <!-- STEP 2: OTP -->
